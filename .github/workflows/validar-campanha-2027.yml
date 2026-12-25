@@ -1,0 +1,30 @@
+name: RRW | Validar campanha 2027 no Cloudflare
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/validar-campanha-2027.yml"
+  workflow_dispatch:
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir imagem hospedada via Cloudflare Pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="instagram/publicacoes/comece-2027-com-o-pe-direito/01-rrw-2027.jpg"
+          url="https://rrw-midia-instagram.pages.dev/$file"
+          test -s "$file"
+          for n in $(seq 1 25); do
+            if curl -fLsS --connect-timeout 10 --max-time 20 "$url" -o /tmp/rrw-2027-cloudflare.jpg && cmp -s "$file" /tmp/rrw-2027-cloudflare.jpg; then
+              echo "SUCESSO: RRW 2027 JPG idêntico no Cloudflare Pages"
+              exit 0
+            fi
+            echo "Aguardando Cloudflare tentativa $n"
+            sleep 10
+          done
+          echo "FALHA: JPG não corresponde ao GitHub"
+          exit 1
