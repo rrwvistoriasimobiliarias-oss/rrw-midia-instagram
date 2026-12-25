@@ -1,0 +1,40 @@
+name: RRW | Gerar artes JPG de SVG
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gerar-artes-svg-rrw.yml"
+      - "scripts/gerar_artes_svg_rrw.py"
+      - "instagram/fontes/**"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rrw-gerar-svg
+  cancel-in-progress: false
+jobs:
+  renderizar:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar bibliotecas gráficas
+        run: python -m pip install --disable-pip-version-check pillow==11.1.0 cairosvg==2.7.1
+      - name: Gerar artes e aplicar logotipo oficial
+        run: python scripts/gerar_artes_svg_rrw.py
+      - name: Salvar JPGs e atualizar Cloudflare Pages
+        shell: bash
+        run: |
+          mkdir -p instagram/publicacoes
+          git config user.name "RRW media automation"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add instagram/publicacoes/
+          if ! git diff --cached --quiet; then
+            git commit -m "RRW: renderizar artes SVG aprovadas [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
