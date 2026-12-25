@@ -8,23 +8,39 @@ on:
 jobs:
   validar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Confirmar integridade no Cloudflare Pages
+      - name: Confirmar integridade dos arquivos gerados e importados no Cloudflare
         shell: bash
         run: |
           set -euo pipefail
-          path="instagram/publicacoes/teste-integracao-rrw/01-validacao.jpg"
-          url="https://rrw-midia-instagram.pages.dev/$path"
-          test -s "$path"
+          files=(
+            "instagram/publicacoes/teste-integracao-rrw/01-validacao.jpg"
+            "instagram/publicacoes/teste-direto-chatgpt/01-capa.jpg"
+            "instagram/publicacoes/teste-arte-gerada-chatgpt/01-natal.jpg"
+            "instagram/publicacoes/modelo-teste/01-arte.jpg"
+          )
           for attempt in $(seq 1 25); do
-            if curl -fLsS --connect-timeout 10 --max-time 20 "$url" -o /tmp/rrw-automacao-test.jpg && cmp -s "$path" /tmp/rrw-automacao-test.jpg; then
-              echo "SUCESSO: JPG gerado automaticamente está hospedado no Cloudflare com bytes idênticos"
+            failed=0
+            for path in "${files[@]}"; do
+              test -s "$path"
+              url="https://rrw-midia-instagram.pages.dev/$path"
+              if ! curl -fLsS --connect-timeout 10 --max-time 20 "$url" -o /tmp/rrw-check.jpg; then
+                failed=1
+                break
+              fi
+              if ! cmp -s "$path" /tmp/rrw-check.jpg; then
+                failed=1
+                break
+              fi
+            done
+            if [ "$failed" -eq 0 ]; then
+              echo "SUCESSO: quatro testes idênticos no Cloudflare, incluindo arte gerada pelo ChatGPT"
               exit 0
             fi
             echo "Aguardando deploy Cloudflare ($attempt)..."
             sleep 10
           done
-          echo "FALHA: arquivo Cloudflare ausente ou divergente"
+          echo "FALHA: algum arquivo está ausente ou divergente no Cloudflare"
           exit 1
