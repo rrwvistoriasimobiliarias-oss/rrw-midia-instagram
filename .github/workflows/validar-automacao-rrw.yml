@@ -1,0 +1,30 @@
+name: RRW | Testar hospedagem da automação
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/validar-automacao-rrw.yml"
+  workflow_dispatch:
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirmar integridade no Cloudflare Pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          path="instagram/publicacoes/teste-integracao-rrw/01-validacao.jpg"
+          url="https://rrw-midia-instagram.pages.dev/$path"
+          test -s "$path"
+          for attempt in $(seq 1 25); do
+            if curl -fLsS --connect-timeout 10 --max-time 20 "$url" -o /tmp/rrw-automacao-test.jpg && cmp -s "$path" /tmp/rrw-automacao-test.jpg; then
+              echo "SUCESSO: JPG gerado automaticamente está hospedado no Cloudflare com bytes idênticos"
+              exit 0
+            fi
+            echo "Aguardando deploy Cloudflare ($attempt)..."
+            sleep 10
+          done
+          echo "FALHA: arquivo Cloudflare ausente ou divergente"
+          exit 1
