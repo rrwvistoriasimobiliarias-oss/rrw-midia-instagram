@@ -35,6 +35,7 @@ def fetch(url):
     return data
 
 def main():
+    OUTPUTS.mkdir(parents=True, exist_ok=True)
     total = 0
     found = 0
     for manifest in sorted(INPUTS.glob("*.json")):
