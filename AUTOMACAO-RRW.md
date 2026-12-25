@@ -33,3 +33,16 @@ Preservar o logotipo oficial `assets/rrw-logo.png`. Não modificar o projeto Vis
 ## Teste
 
 `instagram/entrada/teste-integracao-rrw.json` contém imagem já publicada no Cloudflare e é usado para validar a importação. O resultado esperado é `instagram/publicacoes/teste-integracao-rrw/01-validacao.jpg`.
+
+## Transferência direta do ChatGPT (testada)
+
+Uma ferramenta conectada ao Instagram pode receber os arquivos de imagem presentes nesta conversa usando o caminho de arquivo local, sem intervenção manual, e devolver uma URL HTTPS temporária (30 minutos). O ChatGPT pode então escrever o manifesto JSON no GitHub por sua integração e o GitHub Actions baixa a mídia antes que a URL expire. O arquivo final permanece no repositório e no Cloudflare Pages.
+
+Teste de imagem enviada pelo usuário: `instagram/entrada/teste-direto-chatgpt.json` -> `instagram/publicacoes/teste-direto-chatgpt/01-capa.jpg`.
+Teste de imagem gerada pelo ChatGPT: `instagram/entrada/teste-arte-gerada-chatgpt.json` -> `instagram/publicacoes/teste-arte-gerada-chatgpt/01-natal.jpg`.
+
+## Artes geradas sem depender de upload
+
+Para cards feitos inteiramente em texto, formas vetoriais e marca oficial, o ChatGPT pode escrever um arquivo SVG em `instagram/fontes/<slug>.svg`. O workflow `.github/workflows/gerar-artes-svg-rrw.yml` converte automaticamente para `instagram/publicacoes/<slug>/01-arte.jpg` e aplica `assets/rrw-logo.png`. O arquivo `modelo-teste.svg` é uma demonstração técnica e não deve ser postado.
+
+**Nunca confundir hospedagem com publicação:** só executar a API de publicação do Instagram após autorização explícita para aquela postagem.
