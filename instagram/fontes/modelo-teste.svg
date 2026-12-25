@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0%" stop-color="#071d34"/>
+   <stop offset="100%" stop-color="#123b62"/>
+  </linearGradient>
+ </defs>
+ <rect width="1080" height="1350" fill="url(#bg)"/>
+ <circle cx="945" cy="160" r="290" fill="#b5e53f" opacity="0.12"/>
+ <circle cx="100" cy="1050" r="350" fill="#b5e53f" opacity="0.09"/>
+ <rect x="72" y="112" width="172" height="12" rx="6" fill="#b8ed43"/>
+ <text x="72" y="260" fill="#b8ed43" font-size="40" font-family="DejaVu Sans" font-weight="bold">RRW VISTORIAS</text>
+ <text x="72" y="403" fill="white" font-size="78" font-family="DejaVu Sans" font-weight="bold">Automação de</text>
+ <text x="72" y="503" fill="white" font-size="78" font-family="DejaVu Sans" font-weight="bold">publicações</text>
+ <text x="72" y="646" fill="#e6eef5" font-size="37" font-family="DejaVu Sans">Teste técnico da geração de JPG</text>
+ <text x="72" y="705" fill="#e6eef5" font-size="37" font-family="DejaVu Sans">sem envio manual de imagens.</text>
+ <rect x="72" y="805" width="930" height="128" rx="24" fill="#b8ed43"/>
+ <text x="116" y="887" fill="#0e2a46" font-size="42" font-family="DejaVu Sans" font-weight="bold">TESTE INTERNO — NÃO PUBLICAR</text>
+</svg>
