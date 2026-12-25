@@ -1,0 +1,10 @@
+{
+  "slug": "teste-integracao-rrw",
+  "assets": [
+    {
+      "name": "01-validacao",
+      "type": "image",
+      "url": "https://rrw-midia-instagram.pages.dev/instagram/reels/01-vistoria-entrada.jpg"
+    }
+  ]
+}
