@@ -1,0 +1,38 @@
+name: RRW | Receber mídias e disponibilizar no Cloudflare
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/importar-midias-rrw.yml"
+      - "scripts/importar_midias_rrw.py"
+      - "instagram/entrada/**"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rrw-importar-midias
+  cancel-in-progress: false
+jobs:
+  importar:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar Pillow para converter imagens em JPG
+        run: python -m pip install --disable-pip-version-check pillow==11.1.0
+      - name: Baixar mídias aprovadas e preparar para Instagram
+        run: python scripts/importar_midias_rrw.py
+      - name: Salvar os arquivos no repositório e acionar Cloudflare Pages
+        shell: bash
+        run: |
+          git config user.name "RRW media automation"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add instagram/publicacoes/
+          if ! git diff --cached --quiet; then
+            git commit -m "RRW: hospedar mídias aprovadas [skip ci]"
+            git push
+          fi
