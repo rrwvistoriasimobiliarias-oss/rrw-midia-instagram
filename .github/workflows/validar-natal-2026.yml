@@ -1,0 +1,28 @@
+name: RRW | Validar vídeo de Natal no Cloudflare
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/validar-natal-2026.yml"
+  workflow_dispatch:
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar MP4 hospedado no Cloudflare Pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://rrw-midia-instagram.pages.dev/rrw-natal-2026-com-musica.mp4"
+          for attempt in $(seq 1 25); do
+            if curl -fLsS --connect-timeout 10 --max-time 30 "$url" -o /tmp/rrw-natal-public.mp4 && cmp -s rrw-natal-2026-com-musica.mp4 /tmp/rrw-natal-public.mp4; then
+              echo "SUCESSO: vídeo natalino idêntico publicado em $url"
+              exit 0
+            fi
+            echo "Aguardando deploy do Cloudflare Pages, tentativa $attempt"
+            sleep 10
+          done
+          echo "ERRO: vídeo não está disponível ou diverge do GitHub"
+          exit 1
