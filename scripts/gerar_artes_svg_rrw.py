@@ -13,7 +13,7 @@ W, H = 1080, 1350
 def main():
     for src in sorted(FONTES.glob("*.svg")):
         raw = src.read_text(encoding="utf-8")
-        if any(token in raw.lower() for token in ("http://", "https://", "file://", "<image")):
+        if any(token in raw.lower().replace("http://www.w3.org/2000/svg", "") for token in ("http://", "https://", "file://", "<image")):
             raise ValueError(f"SVG deve conter apenas vetores/texto sem referências externas: {src}")
         png = cairosvg.svg2png(bytestring=raw.encode("utf-8"), output_width=W, output_height=H)
         im = Image.open(io.BytesIO(png)).convert("RGB")
